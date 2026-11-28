@@ -1,3 +1,4 @@
+from datetime import timedelta
 import streamlit as st
 import polars as pl
 import plotly.graph_objects as go
@@ -48,7 +49,7 @@ if n_alerts > 0:
     rca_df = attribute_root_causes(
         df,
         incident_start=win_start,
-        incident_end=str(win_end_dt + pl.duration(minutes=15)).replace("0 days ", ""),
+        incident_end=str(win_end_dt + timedelta(minutes=15)),
     )
     top_row = rca_df.row(0, named=True)
     top_cohort = f"{top_row['device']} | {top_row['region']} | {top_row['payment_gateway']}"
