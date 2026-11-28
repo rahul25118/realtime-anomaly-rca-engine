@@ -61,12 +61,14 @@ else:
     top_share = "0.0%"
     top_delta = "No active anomaly window"
 
-# KPI Row
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Triggered Alert Intervals", f"{n_alerts}", delta="Active Incident" if n_alerts > 0 else "Healthy", delta_color="inverse" if n_alerts > 0 else "normal")
-c2.metric("Peak Robust Z-Score", f"{peak_z:.2f}", delta=f"Threshold: {z_thresh}")
-c3.metric("Primary Root-Cause Cohort", top_cohort)
-c4.metric("Failure Surge Attribution", top_share, delta=top_delta, delta_color="inverse" if n_alerts > 0 else "off")
+# KPI Grid (2x2 so cohort labels never truncate on tablet/mobile screens)
+r1c1, r1c2 = st.columns(2)
+r1c1.metric("Triggered Alert Intervals", f"{n_alerts}", delta="Active Incident" if n_alerts > 0 else "Healthy", delta_color="inverse" if n_alerts > 0 else "normal")
+r1c2.metric("Peak Robust Z-Score", f"{peak_z:.2f}", delta=f"Threshold: {z_thresh}")
+
+r2c1, r2c2 = st.columns(2)
+r2c1.metric("Primary Root-Cause Cohort", top_cohort)
+r2c2.metric("Failure Surge Attribution", top_share, delta=top_delta, delta_color="inverse" if n_alerts > 0 else "off")
 
 # Time-Series Plot (Last 7 Days for crisp zoom)
 recent_scored = scored.tail(96 * 7)
@@ -90,13 +92,13 @@ if alert_pts.height > 0:
         )
     )
 
+st.subheader("System-Wide Failure Rate vs. STL Seasonality Baseline (Last 7 Days)")
 fig.update_layout(
-    title="System-Wide Failure Rate vs. STL Seasonality Baseline (Last 7 Days)",
     xaxis_title="Timestamp",
     yaxis_title="Failure Rate (%)",
-    height=380,
+    height=400,
     margin=dict(l=20, r=20, t=45, b=20),
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
 )
 st.plotly_chart(fig, use_container_width=True)
 
